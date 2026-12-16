@@ -45,11 +45,11 @@ function Registration() {
 
   // --- SMART TOTAL CALCULATION ---
   const calculateTotal = () => {
-    let total = registrants.reduce((sum, p) => sum + (p.ticketType === 'Worker' ? 150 : 100), 0);
+    let total = registrants.length * 150;
     
     // If there is valid data in the form inputs, add that price too
     if (currentPerson.fullName && currentPerson.phone) {
-      total += (currentPerson.ticketType === 'Worker' ? 150 : 100);
+      total += 150;
     }
     return total;
   };
@@ -121,7 +121,7 @@ function Registration() {
   // --- COUNTDOWN (Keep existing logic) ---
   const [timeLeft, setTimeLeft] = useState({});
   useEffect(() => {
-    const targetDate = new Date("December 23, 2025 00:00:00").getTime();
+    const targetDate = new Date("December 28, 2026 15:00:00").getTime();
     const timer = setInterval(() => {
       const now = new Date().getTime();
       const difference = targetDate - now;
@@ -162,8 +162,8 @@ function Registration() {
   return (
     <div className="container">
        <div className="registration-header">
-        <img src="https://imgur.com/qyUvkiS.png" alt="Church Logo"/>
-        <h1>End of Year Retreat 2025</h1>
+        <img src="/otdm-logo.png" alt="OT Daniel Ministry Logo" style={{ borderRadius: '50%' }}/>
+        <h1>End of Year Retreat 2026</h1>
         <p>Register yourself or your group</p>
       </div>
 
@@ -212,7 +212,7 @@ function Registration() {
               <div className="input-wrapper">
                 <select name="ticketType" value={currentPerson.ticketType} onChange={handleChange}>
                   <option value="Worker">Worker (GH₵ 150.00)</option>
-                  <option value="Student">Student (GH₵ 100.00)</option>
+                  <option value="Student">Student (GH₵ 150.00)</option>
                 </select>
               </div>
             </div>
