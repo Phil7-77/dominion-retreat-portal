@@ -277,7 +277,6 @@ function Registration() {
                         name="fullName"
                         value={currentPerson.fullName}
                         onChange={handleChange}
-                        placeholder="e.g. Akosua Boateng"
                         className="with-icon"
                       />
                     </div>
@@ -292,7 +291,6 @@ function Registration() {
                         name="phone"
                         value={currentPerson.phone}
                         onChange={handleChange}
-                        placeholder="020 123 4567"
                         className="with-icon"
                       />
                     </div>
@@ -307,7 +305,6 @@ function Registration() {
                         name="location"
                         value={currentPerson.location}
                         onChange={handleChange}
-                        placeholder="e.g. Kumasi"
                         className="with-icon"
                       />
                     </div>
@@ -346,8 +343,20 @@ function Registration() {
                 <div className="field upload-field">
                   <label>Payment Screenshot (Optional)</label>
                   <div className="upload-box">
-                    <CameraIcon style={{ width: 20, height: 20, color: "#78716C", flexShrink: 0 }} />
-                    <input type="file" accept="image/*" onChange={handleFileChange} />
+                    <label htmlFor="payment-screenshot" className="file-trigger">
+                      <CameraIcon style={{ width: 16, height: 16 }} />
+                      <span>Choose File</span>
+                    </label>
+                    <span className="file-name">
+                      {paymentScreenshot ? paymentScreenshot.name : "No file chosen"}
+                    </span>
+                    <input
+                      id="payment-screenshot"
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileChange}
+                      className="sr-only"
+                    />
                   </div>
                   {!paymentScreenshot && (
                     <span className="helper-note">

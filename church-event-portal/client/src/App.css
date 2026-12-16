@@ -183,7 +183,7 @@ body {
 .countdown-box {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 8px;
   padding: 8px 10px;
   text-align: center;
 }
@@ -216,32 +216,43 @@ body {
 @media (min-width: 880px) {
   .portal-grid {
     grid-template-columns: 0.92fr 1.08fr;
-    gap: 32px;
-    align-items: start;
+    gap: 28px;
+    align-items: stretch;
   }
 }
 
 .flyer-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 10px;
-  box-shadow: 0 8px 24px -12px rgba(28, 25, 23, 0.08);
+  background: transparent;
+  border: none;
+  padding: 0;
+  border-radius: 8px;
+  overflow: hidden;
 }
 
 .flyer-img {
   width: 100%;
   height: auto;
-  border-radius: 12px;
+  border-radius: 8px;
   display: block;
+}
+
+@media (min-width: 880px) {
+  .flyer-card {
+    height: 100%;
+  }
+
+  .flyer-img {
+    height: 100%;
+    object-fit: cover;
+  }
 }
 
 .form-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: 8px;
   padding: 22px;
-  box-shadow: 0 8px 24px -12px rgba(28, 25, 23, 0.08);
+  box-shadow: 0 6px 20px -12px rgba(28, 25, 23, 0.08);
 }
 
 @media (min-width: 640px) {
@@ -365,7 +376,7 @@ body {
   width: 100%;
   background: var(--bg);
   border: 1px solid #d6cec2;
-  border-radius: 10px;
+  border-radius: 6px;
   padding: 10px 12px;
   font-size: 0.9rem;
   font-family: inherit;
@@ -412,7 +423,7 @@ body {
   margin-top: 18px;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 8px;
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
@@ -462,23 +473,55 @@ body {
 .upload-box {
   border: 1px dashed #d6cec2;
   background: var(--bg);
-  border-radius: 10px;
-  padding: 11px 12px;
+  border-radius: 8px;
+  padding: 10px 12px;
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
-  overflow: hidden;
 }
 
-.upload-box input[type="file"] {
-  border: none;
-  background: transparent;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.file-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid #d6cec2;
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.file-trigger:hover {
+  background: var(--stone);
+  border-color: var(--ink);
+}
+
+.file-name {
   font-size: 0.82rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   min-width: 0;
-  width: 100%;
-  max-width: 100%;
 }
 
 .helper-note {
