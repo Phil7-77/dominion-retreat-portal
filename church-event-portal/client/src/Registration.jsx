@@ -2,15 +2,13 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import "./App.css";
 import {
-  UserIcon,
-  MapPinIcon,
-  PhoneIcon,
   CameraIcon,
   CheckCircleIcon,
   ExclamationTriangleIcon,
   TrashIcon,
   UserPlusIcon,
   CalendarDaysIcon,
+  PhoneIcon,
 } from "@heroicons/react/24/outline";
 
 const CLOUDINARY_URL = "https://api.cloudinary.com/v1_1/dcih4tkwz/image/upload";
@@ -270,44 +268,32 @@ function Registration() {
                 <div className="form-grid">
                   <div className="field">
                     <label>Full Name *</label>
-                    <div className="input-box">
-                      <UserIcon className="input-icon" />
-                      <input
-                        type="text"
-                        name="fullName"
-                        value={currentPerson.fullName}
-                        onChange={handleChange}
-                        className="with-icon"
-                      />
-                    </div>
+                    <input
+                      type="text"
+                      name="fullName"
+                      value={currentPerson.fullName}
+                      onChange={handleChange}
+                    />
                   </div>
 
                   <div className="field">
                     <label>Phone Number *</label>
-                    <div className="input-box">
-                      <PhoneIcon className="input-icon" />
-                      <input
-                        type="tel"
-                        name="phone"
-                        value={currentPerson.phone}
-                        onChange={handleChange}
-                        className="with-icon"
-                      />
-                    </div>
+                    <input
+                      type="tel"
+                      name="phone"
+                      value={currentPerson.phone}
+                      onChange={handleChange}
+                    />
                   </div>
 
                   <div className="field">
                     <label>Location / Branch *</label>
-                    <div className="input-box">
-                      <MapPinIcon className="input-icon" />
-                      <input
-                        type="text"
-                        name="location"
-                        value={currentPerson.location}
-                        onChange={handleChange}
-                        className="with-icon"
-                      />
-                    </div>
+                    <input
+                      type="text"
+                      name="location"
+                      value={currentPerson.location}
+                      onChange={handleChange}
+                    />
                   </div>
 
                   <div className="field">
@@ -344,7 +330,7 @@ function Registration() {
                   <label>Payment Screenshot (Optional)</label>
                   <div className="upload-box">
                     <label htmlFor="payment-screenshot" className="file-trigger">
-                      <CameraIcon style={{ width: 16, height: 16 }} />
+                      <CameraIcon style={{ width: 15, height: 15, display: "block", flexShrink: 0 }} />
                       <span>Choose File</span>
                     </label>
                     <span className="file-name">

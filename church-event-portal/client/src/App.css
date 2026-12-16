@@ -210,14 +210,14 @@ body {
   display: grid;
   grid-template-columns: 1fr;
   gap: 24px;
-  align-items: stretch;
+  align-items: start;
 }
 
 @media (min-width: 880px) {
   .portal-grid {
-    grid-template-columns: 0.92fr 1.08fr;
+    grid-template-columns: 1.12fr 1fr;
     gap: 28px;
-    align-items: stretch;
+    align-items: start;
   }
 }
 
@@ -234,17 +234,6 @@ body {
   height: auto;
   border-radius: 8px;
   display: block;
-}
-
-@media (min-width: 880px) {
-  .flyer-card {
-    height: 100%;
-  }
-
-  .flyer-img {
-    height: 100%;
-    object-fit: cover;
-  }
 }
 
 .form-card {
@@ -496,14 +485,16 @@ body {
 .file-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 13px;
   border-radius: 6px;
   background: var(--surface);
   border: 1px solid #d6cec2;
   color: var(--ink);
   font-size: 0.8rem;
   font-weight: 600;
+  line-height: 1;
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
