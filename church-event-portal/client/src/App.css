@@ -41,7 +41,7 @@ body {
 .topbar-inner {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 14px 20px;
+  padding: 12px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -55,8 +55,8 @@ body {
 }
 
 .brand-logo-wrap {
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   flex-shrink: 0;
   border-radius: 999px;
   overflow: hidden;
@@ -72,19 +72,6 @@ body {
   display: block;
 }
 
-.flyer-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  overflow: hidden;
-}
-
-.flyer-img {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
 .brand-title {
   font-family: "Playfair Display", Georgia, serif;
   font-size: 1rem;
@@ -95,7 +82,7 @@ body {
 }
 
 .brand-sub {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -108,10 +95,11 @@ body {
   font-weight: 600;
   color: var(--muted);
   text-decoration: none;
-  padding: 8px 12px;
+  padding: 8px 14px;
   border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--surface);
+  white-space: nowrap;
   transition: border-color 0.15s, color 0.15s;
 }
 
@@ -125,20 +113,24 @@ body {
   max-width: 1120px;
   width: 100%;
   margin: 0 auto;
-  padding: 32px 20px 48px;
+  padding: 28px 20px 52px;
 }
 
-.portal-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 28px;
-  align-items: start;
+/* Top Event Header Strip */
+.event-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 24px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--border);
 }
 
-@media (min-width: 900px) {
-  .portal-grid {
-    grid-template-columns: 0.92fr 1.18fr;
-    gap: 36px;
+@media (min-width: 860px) {
+  .event-banner {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
   }
 }
 
@@ -148,31 +140,108 @@ body {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent-dark);
-  margin: 0 0 8px;
+  margin: 0 0 6px;
 }
 
 .hero-title {
   font-family: "Playfair Display", Georgia, serif;
-  font-size: clamp(1.85rem, 3vw, 2.5rem);
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
   font-weight: 700;
   line-height: 1.15;
   color: var(--ink);
-  margin: 0 0 12px;
+  margin: 0 0 8px;
 }
 
-.hero-copy {
-  font-size: 0.95rem;
-  line-height: 1.6;
+.meta-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 0.85rem;
   color: var(--muted);
-  margin: 0 0 22px;
 }
 
-.meta-card,
+.meta-inline-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.meta-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--accent-dark);
+  flex-shrink: 0;
+}
+
+.countdown-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(58px, 1fr));
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.countdown-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  text-align: center;
+}
+
+.countdown-val {
+  display: block;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.countdown-lbl {
+  font-size: 0.64rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--subtle);
+}
+
+/* Balanced 2-Column Workspace */
+.portal-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: stretch;
+}
+
+@media (min-width: 880px) {
+  .portal-grid {
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 32px;
+    align-items: start;
+  }
+}
+
+.flyer-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 10px;
+  box-shadow: 0 8px 24px -12px rgba(28, 25, 23, 0.08);
+}
+
+.flyer-img {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  display: block;
+}
+
 .form-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 18px;
   padding: 22px;
+  box-shadow: 0 8px 24px -12px rgba(28, 25, 23, 0.08);
 }
 
 @media (min-width: 640px) {
@@ -181,122 +250,50 @@ body {
   }
 }
 
-.info-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.meta-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: 0.88rem;
-  color: var(--muted);
-  line-height: 1.45;
-}
-
-.meta-row strong {
-  color: var(--ink);
-  display: block;
-}
-
-.meta-icon {
-  width: 18px;
-  height: 18px;
-  color: var(--accent-dark);
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
-.countdown-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin-top: 6px;
-}
-
-.countdown-box {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 6px;
-  text-align: center;
-}
-
-.countdown-val {
-  display: block;
-  font-family: "Playfair Display", Georgia, serif;
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.countdown-lbl {
-  font-size: 0.68rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--subtle);
-}
-
-.payment-panel {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 16px;
-}
-
-.total-line {
+.form-header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  padding-bottom: 10px;
-  margin-bottom: 10px;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
   border-bottom: 1px solid var(--border);
 }
 
-.total-label {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.total-amount {
+.form-section-title {
   font-family: "Playfair Display", Georgia, serif;
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   font-weight: 700;
-  color: var(--ink);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.momo-details {
-  font-size: 0.84rem;
-  color: var(--muted);
-  line-height: 1.5;
   margin: 0;
+  color: var(--ink);
 }
 
-.momo-details strong {
-  color: var(--ink);
+.fee-pill {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent-dark);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
 }
 
 .roster-box {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 14px;
-  margin-bottom: 18px;
+  padding: 12px;
+  margin-bottom: 16px;
 }
 
 .roster-title {
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
-  margin: 0 0 10px;
+  margin: 0 0 8px;
 }
 
 .roster-item {
@@ -306,7 +303,7 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 9px 12px;
+  padding: 8px 12px;
   margin-bottom: 6px;
 }
 
@@ -315,23 +312,15 @@ body {
 }
 
 .roster-name {
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 600;
   color: var(--ink);
   display: block;
 }
 
 .roster-meta {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   color: var(--subtle);
-}
-
-.form-section-title {
-  font-family: "Playfair Display", Georgia, serif;
-  font-size: 1.25rem;
-  font-weight: 700;
-  margin: 0 0 16px;
-  color: var(--ink);
 }
 
 .form-grid {
@@ -348,7 +337,7 @@ body {
 
 .field label {
   display: block;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -382,7 +371,7 @@ body {
   font-family: inherit;
   color: var(--ink);
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, background 0.15s;
 }
 
 .field .with-icon {
@@ -403,7 +392,7 @@ body {
   border: 1px solid #d6cec2;
   background: var(--surface);
   color: var(--ink);
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 600;
   font-family: inherit;
   display: inline-flex;
@@ -419,17 +408,62 @@ body {
   border-color: var(--ink);
 }
 
-.divider {
-  border: none;
-  border-top: 1px solid var(--border);
-  margin: 20px 0;
+.payment-panel {
+  margin-top: 18px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (min-width: 520px) {
+  .payment-panel {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.total-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--subtle);
+  display: block;
+}
+
+.total-amount {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.momo-details {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.momo-details strong {
+  color: var(--ink);
+}
+
+.upload-field {
+  margin-top: 16px;
 }
 
 .upload-box {
   border: 1px dashed #d6cec2;
   background: var(--bg);
   border-radius: 10px;
-  padding: 12px;
+  padding: 11px 12px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -441,7 +475,7 @@ body {
   border: none;
   background: transparent;
   padding: 0;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   min-width: 0;
   width: 100%;
   max-width: 100%;
@@ -450,7 +484,7 @@ body {
 .helper-note {
   display: block;
   margin-top: 6px;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: var(--subtle);
 }
 
@@ -499,6 +533,13 @@ body {
   border-radius: 18px;
   padding: 36px 28px;
   text-align: center;
+}
+
+.hero-copy {
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 0 0 22px;
 }
 
 .btn-whatsapp {

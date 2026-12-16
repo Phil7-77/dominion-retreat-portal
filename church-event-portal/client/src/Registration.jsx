@@ -140,7 +140,7 @@ function Registration() {
             </div>
             <div>
               <p className="brand-title">OT Daniel Ministry</p>
-              <p className="brand-sub">Retreat Registration Portal</p>
+              <p className="brand-sub">Retreat Registration</p>
             </div>
           </div>
           <a href="https://otdm.org" className="back-link">
@@ -182,16 +182,48 @@ function Registration() {
             </div>
           </div>
         ) : (
-          <div className="portal-grid">
-            {/* Left Column: Event Summary, Countdown & Payment Info */}
-            <div className="info-stack">
+          <>
+            {/* Top Event Header + Countdown */}
+            <div className="event-banner">
               <div>
                 <p className="eyebrow">Dec 28 – 31, 2026 · Akrowa Retreat Center</p>
-                <h1 className="hero-title" style={{ marginBottom: 0 }}>
-                  End of Year Retreat 2026
-                </h1>
+                <h1 className="hero-title">End of Year Retreat 2026</h1>
+                <div className="meta-inline">
+                  <span className="meta-inline-item">
+                    <CalendarDaysIcon className="meta-icon" />
+                    Departs Mon 28 Dec, 3:00 PM · Returns Thu 31 Dec, 8:00 AM
+                  </span>
+                  <span className="meta-inline-item">
+                    <PhoneIcon className="meta-icon" />
+                    0554316107 / 0553323073 / 0550460560
+                  </span>
+                </div>
               </div>
 
+              {timeLeft && (
+                <div className="countdown-strip" aria-label="Departure countdown">
+                  <div className="countdown-box">
+                    <span className="countdown-val">{timeLeft.days || 0}</span>
+                    <span className="countdown-lbl">Days</span>
+                  </div>
+                  <div className="countdown-box">
+                    <span className="countdown-val">{timeLeft.hours || 0}</span>
+                    <span className="countdown-lbl">Hrs</span>
+                  </div>
+                  <div className="countdown-box">
+                    <span className="countdown-val">{timeLeft.minutes || 0}</span>
+                    <span className="countdown-lbl">Mins</span>
+                  </div>
+                  <div className="countdown-box">
+                    <span className="countdown-val">{timeLeft.seconds || 0}</span>
+                    <span className="countdown-lbl">Secs</span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Balanced 2-Column Workspace: Flyer (Left) + Form & Payment (Right) */}
+            <div className="portal-grid">
               <div className="flyer-card">
                 <img
                   src="/retreat-flyer.jpeg"
@@ -200,193 +232,150 @@ function Registration() {
                 />
               </div>
 
-              <div className="meta-card info-stack">
-                <div className="meta-row">
-                  <CalendarDaysIcon className="meta-icon" />
-                  <div>
-                    <strong>Monday 28th – Thursday 31st December, 2026</strong>
-                    Departs 3:00 PM · Returns 8:00 AM
-                  </div>
-                </div>
-                <div className="meta-row">
-                  <MapPinIcon className="meta-icon" />
-                  <div>
-                    <strong>Akrowa Retreat Center</strong>
-                    Enquiries: 0554316107 / 0553323073 / 0550460560
-                  </div>
+              <form onSubmit={handleFinalSubmit} className="form-card">
+                <div className="form-header">
+                  <h2 className="form-section-title">Attendee Registration</h2>
+                  <span className="fee-pill">GH₵ 150.00 / person</span>
                 </div>
 
-                {timeLeft && (
-                  <div style={{ paddingTop: 6 }}>
-                    <p className="eyebrow" style={{ marginBottom: 6 }}>
-                      Departure Countdown
-                    </p>
-                    <div className="countdown-grid">
-                      <div className="countdown-box">
-                        <span className="countdown-val">{timeLeft.days || 0}</span>
-                        <span className="countdown-lbl">Days</span>
+                {registrants.length > 0 && (
+                  <div className="roster-box">
+                    <p className="roster-title">Group Members ({registrants.length})</p>
+                    {registrants.map((person, idx) => (
+                      <div key={idx} className="roster-item">
+                        <div>
+                          <span className="roster-name">{person.fullName}</span>
+                          <span className="roster-meta">
+                            {person.ticketType} · {person.location} · {person.phone}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removePerson(idx)}
+                          style={{
+                            background: "none",
+                            border: "none",
+                            cursor: "pointer",
+                            color: "#B91C1C",
+                          }}
+                          aria-label="Remove attendee"
+                        >
+                          <TrashIcon style={{ width: 18, height: 18 }} />
+                        </button>
                       </div>
-                      <div className="countdown-box">
-                        <span className="countdown-val">{timeLeft.hours || 0}</span>
-                        <span className="countdown-lbl">Hrs</span>
-                      </div>
-                      <div className="countdown-box">
-                        <span className="countdown-val">{timeLeft.minutes || 0}</span>
-                        <span className="countdown-lbl">Mins</span>
-                      </div>
-                      <div className="countdown-box">
-                        <span className="countdown-val">{timeLeft.seconds || 0}</span>
-                        <span className="countdown-lbl">Secs</span>
-                      </div>
-                    </div>
+                    ))}
                   </div>
                 )}
-              </div>
 
-              <div className="payment-panel">
-                <div className="total-line">
-                  <span className="total-label">Total Due (GH₵ 150.00 / person)</span>
-                  <span className="total-amount">GH₵ {calculateTotal()}.00</span>
+                <div className="form-grid">
+                  <div className="field">
+                    <label>Full Name *</label>
+                    <div className="input-box">
+                      <UserIcon className="input-icon" />
+                      <input
+                        type="text"
+                        name="fullName"
+                        value={currentPerson.fullName}
+                        onChange={handleChange}
+                        placeholder="e.g. Akosua Boateng"
+                        className="with-icon"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="field">
+                    <label>Phone Number *</label>
+                    <div className="input-box">
+                      <PhoneIcon className="input-icon" />
+                      <input
+                        type="tel"
+                        name="phone"
+                        value={currentPerson.phone}
+                        onChange={handleChange}
+                        placeholder="020 123 4567"
+                        className="with-icon"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="field">
+                    <label>Location / Branch *</label>
+                    <div className="input-box">
+                      <MapPinIcon className="input-icon" />
+                      <input
+                        type="text"
+                        name="location"
+                        value={currentPerson.location}
+                        onChange={handleChange}
+                        placeholder="e.g. Kumasi"
+                        className="with-icon"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="field">
+                    <label>Registering As</label>
+                    <select
+                      name="ticketType"
+                      value={currentPerson.ticketType}
+                      onChange={handleChange}
+                    >
+                      <option value="Worker">Worker (GH₵ 150.00)</option>
+                      <option value="Student">Student (GH₵ 150.00)</option>
+                    </select>
+                  </div>
                 </div>
-                <p className="momo-details">
-                  MoMo Number: <strong>055-070-3541</strong>
-                  <br />
-                  Account Name: <strong>Daniel Obeng Tuffour</strong>
-                </p>
-              </div>
+
+                <button type="button" onClick={addPersonToList} className="btn-outline">
+                  <UserPlusIcon style={{ width: 18, height: 18 }} />
+                  <span>Add Another Person to Group</span>
+                </button>
+
+                <div className="payment-panel">
+                  <div>
+                    <span className="total-label">Total Due</span>
+                    <span className="total-amount">GH₵ {calculateTotal()}.00</span>
+                  </div>
+                  <p className="momo-details">
+                    MoMo: <strong>055-070-3541</strong>
+                    <br />
+                    Name: <strong>Daniel Obeng Tuffour</strong>
+                  </p>
+                </div>
+
+                <div className="field upload-field">
+                  <label>Payment Screenshot (Optional)</label>
+                  <div className="upload-box">
+                    <CameraIcon style={{ width: 20, height: 20, color: "#78716C", flexShrink: 0 }} />
+                    <input type="file" accept="image/*" onChange={handleFileChange} />
+                  </div>
+                  {!paymentScreenshot && (
+                    <span className="helper-note">
+                      You can skip this if you will complete MoMo payment later.
+                    </span>
+                  )}
+                </div>
+
+                {status === "duplicate" && (
+                  <div className="alert-error">
+                    <ExclamationTriangleIcon style={{ width: 18, height: 18, flexShrink: 0 }} />
+                    <span>This member is already registered.</span>
+                  </div>
+                )}
+
+                {status === "error" && (
+                  <div className="alert-error">
+                    <ExclamationTriangleIcon style={{ width: 18, height: 18, flexShrink: 0 }} />
+                    <span>Connection failed. Please try again or contact Admin.</span>
+                  </div>
+                )}
+
+                <button type="submit" className="btn-primary" disabled={status === "submitting"}>
+                  {status === "submitting" ? "Processing Registration..." : "Complete Registration"}
+                </button>
+              </form>
             </div>
-
-            {/* Right Column: Registration Form */}
-            <form onSubmit={handleFinalSubmit} className="form-card">
-              <h2 className="form-section-title">Attendee Registration</h2>
-
-              {registrants.length > 0 && (
-                <div className="roster-box">
-                  <p className="roster-title">Group Members ({registrants.length})</p>
-                  {registrants.map((person, idx) => (
-                    <div key={idx} className="roster-item">
-                      <div>
-                        <span className="roster-name">{person.fullName}</span>
-                        <span className="roster-meta">
-                          {person.ticketType} · {person.location} · {person.phone}
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => removePerson(idx)}
-                        style={{
-                          background: "none",
-                          border: "none",
-                          cursor: "pointer",
-                          color: "#B91C1C",
-                        }}
-                        aria-label="Remove attendee"
-                      >
-                        <TrashIcon style={{ width: 18, height: 18 }} />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <div className="form-grid">
-                <div className="field">
-                  <label>Full Name *</label>
-                  <div className="input-box">
-                    <UserIcon className="input-icon" />
-                    <input
-                      type="text"
-                      name="fullName"
-                      value={currentPerson.fullName}
-                      onChange={handleChange}
-                      placeholder="e.g. Akosua Boateng"
-                      className="with-icon"
-                    />
-                  </div>
-                </div>
-
-                <div className="field">
-                  <label>Phone Number *</label>
-                  <div className="input-box">
-                    <PhoneIcon className="input-icon" />
-                    <input
-                      type="tel"
-                      name="phone"
-                      value={currentPerson.phone}
-                      onChange={handleChange}
-                      placeholder="020 123 4567"
-                      className="with-icon"
-                    />
-                  </div>
-                </div>
-
-                <div className="field">
-                  <label>Location / Branch *</label>
-                  <div className="input-box">
-                    <MapPinIcon className="input-icon" />
-                    <input
-                      type="text"
-                      name="location"
-                      value={currentPerson.location}
-                      onChange={handleChange}
-                      placeholder="e.g. Kumasi"
-                      className="with-icon"
-                    />
-                  </div>
-                </div>
-
-                <div className="field">
-                  <label>Registering As</label>
-                  <select
-                    name="ticketType"
-                    value={currentPerson.ticketType}
-                    onChange={handleChange}
-                  >
-                    <option value="Worker">Worker (GH₵ 150.00)</option>
-                    <option value="Student">Student (GH₵ 150.00)</option>
-                  </select>
-                </div>
-              </div>
-
-              <button type="button" onClick={addPersonToList} className="btn-outline">
-                <UserPlusIcon style={{ width: 18, height: 18 }} />
-                <span>Add Another Person to Group</span>
-              </button>
-
-              <hr className="divider" />
-
-              <div className="field">
-                <label>Payment Screenshot (Optional)</label>
-                <div className="upload-box">
-                  <CameraIcon style={{ width: 20, height: 20, color: "#78716C", flexShrink: 0 }} />
-                  <input type="file" accept="image/*" onChange={handleFileChange} />
-                </div>
-                {!paymentScreenshot && (
-                  <span className="helper-note">
-                    You can skip this if you will complete MoMo payment later.
-                  </span>
-                )}
-              </div>
-
-              {status === "duplicate" && (
-                <div className="alert-error">
-                  <ExclamationTriangleIcon style={{ width: 18, height: 18, flexShrink: 0 }} />
-                  <span>This member is already registered.</span>
-                </div>
-              )}
-
-              {status === "error" && (
-                <div className="alert-error">
-                  <ExclamationTriangleIcon style={{ width: 18, height: 18, flexShrink: 0 }} />
-                  <span>Connection failed. Please try again or contact Admin.</span>
-                </div>
-              )}
-
-              <button type="submit" className="btn-primary" disabled={status === "submitting"}>
-                {status === "submitting" ? "Processing Registration..." : "Complete Registration"}
-              </button>
-            </form>
-          </div>
+          </>
         )}
       </main>
 
