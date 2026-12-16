@@ -290,7 +290,7 @@ function Registration() {
                   </div>
 
                   <div className="field">
-                    <label>Location / Branch *</label>
+                    <label>Location *</label>
                     <input
                       type="text"
                       name="location"
