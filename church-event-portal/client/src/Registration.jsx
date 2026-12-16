@@ -1,26 +1,33 @@
-import { useState, useEffect } from 'react';
-import axios from 'axios';
-import './App.css';
-import { UserIcon, MapPinIcon, PhoneIcon, CameraIcon, CheckCircleIcon, ExclamationTriangleIcon, TrashIcon, UserPlusIcon } from '@heroicons/react/24/outline';
+import { useState, useEffect } from "react";
+import axios from "axios";
+import "./App.css";
+import {
+  UserIcon,
+  MapPinIcon,
+  PhoneIcon,
+  CameraIcon,
+  CheckCircleIcon,
+  ExclamationTriangleIcon,
+  TrashIcon,
+  UserPlusIcon,
+  CalendarDaysIcon,
+} from "@heroicons/react/24/outline";
 
-const CLOUDINARY_URL = "https://api.cloudinary.com/v1_1/dcih4tkwz/image/upload"; 
+const CLOUDINARY_URL = "https://api.cloudinary.com/v1_1/dcih4tkwz/image/upload";
 const UPLOAD_PRESET = "end_of_year_retreat";
-
-// VERIFY THIS URL: Open it in your browser. It should say "Dominion Retreat Server Running"
 const BACKEND_URL = "https://dominion-backend-lt5m.onrender.com";
 
 function Registration() {
   const [registrants, setRegistrants] = useState([]);
   const [currentPerson, setCurrentPerson] = useState({
-    fullName: '',
-    location: '',
-    phone: '',
-    ticketType: 'Worker'
+    fullName: "",
+    location: "",
+    phone: "",
+    ticketType: "Worker",
   });
   const [paymentScreenshot, setPaymentScreenshot] = useState(null);
-  const [status, setStatus] = useState('idle');
+  const [status, setStatus] = useState("idle");
 
-  // --- HANDLERS ---
   const handleChange = (e) => {
     setCurrentPerson({ ...currentPerson, [e.target.name]: e.target.value });
   };
@@ -31,94 +38,77 @@ function Registration() {
 
   const addPersonToList = () => {
     if (!currentPerson.fullName || !currentPerson.phone || !currentPerson.location) {
-      alert("Please fill in all fields before adding.");
+      alert("Please fill in Full Name, Phone Number, and Location before adding.");
       return;
     }
     setRegistrants([...registrants, currentPerson]);
-    setCurrentPerson({ ...currentPerson, fullName: '', phone: '' }); 
+    setCurrentPerson({ ...currentPerson, fullName: "", phone: "" });
   };
 
   const removePerson = (index) => {
-    const updated = registrants.filter((_, i) => i !== index);
-    setRegistrants(updated);
+    setRegistrants(registrants.filter((_, i) => i !== index));
   };
 
-  // --- SMART TOTAL CALCULATION ---
   const calculateTotal = () => {
     let total = registrants.length * 150;
-    
-    // If there is valid data in the form inputs, add that price too
     if (currentPerson.fullName && currentPerson.phone) {
       total += 150;
     }
     return total;
   };
 
-  // --- SMART SUBMIT LOGIC (The Fix) ---
-  // --- SMART SUBMIT LOGIC (Pay Later Friendly) ---
   const handleFinalSubmit = async (e) => {
     e.preventDefault();
 
-    // 1. Build the Final List
-    let finalPayload = [...registrants];
-
-    // Include the person currently in the form if they typed something
+    const finalPayload = [...registrants];
     if (currentPerson.fullName && currentPerson.phone && currentPerson.location) {
       finalPayload.push(currentPerson);
     }
 
-    // 2. Validation (Removed the strict payment check)
     if (finalPayload.length === 0) {
       alert("Please enter your details to register.");
       return;
     }
-    // We NO LONGER check for !paymentScreenshot here.
 
-    setStatus('submitting');
+    setStatus("submitting");
 
     try {
-      // 3. Handle Image Upload (Only if file exists)
-      let imageUrl = "Pay Later"; // Default value for database
+      let imageUrl = "Pay Later";
 
       if (paymentScreenshot) {
         const imageFormData = new FormData();
-        imageFormData.append('file', paymentScreenshot);
-        imageFormData.append('upload_preset', UPLOAD_PRESET);
-
+        imageFormData.append("file", paymentScreenshot);
+        imageFormData.append("upload_preset", UPLOAD_PRESET);
         const cloudinaryRes = await axios.post(CLOUDINARY_URL, imageFormData);
         imageUrl = cloudinaryRes.data.secure_url;
       }
 
-      // 4. Attach Data to Everyone
-      const peopleToRegister = finalPayload.map(person => ({
+      const peopleToRegister = finalPayload.map((person) => ({
         fullName: person.fullName,
         location: person.location,
         phone: person.phone,
         ticketType: person.ticketType,
-        paymentScreenshot: imageUrl // Will be URL or "Pay Later"
+        paymentScreenshot: imageUrl,
       }));
 
-      // 5. Send Batch Request
-      await axios.post(`${BACKEND_URL}/api/register-group`, { 
-        registrants: peopleToRegister 
+      await axios.post(`${BACKEND_URL}/api/register-group`, {
+        registrants: peopleToRegister,
       });
-      
-      setStatus('success');
-      setRegistrants([]);
-      setCurrentPerson({ fullName: '', location: '', phone: '', ticketType: 'Worker' });
-      setPaymentScreenshot(null); // Reset file input
 
+      setStatus("success");
+      setRegistrants([]);
+      setCurrentPerson({ fullName: "", location: "", phone: "", ticketType: "Worker" });
+      setPaymentScreenshot(null);
     } catch (error) {
       console.error("Registration Error:", error);
       if (error.response && error.response.status === 409) {
-        setStatus('duplicate');
+        setStatus("duplicate");
       } else {
-        setStatus('error');
+        setStatus("error");
       }
     }
   };
 
-  // --- COUNTDOWN (Keep existing logic) ---
   const [timeLeft, setTimeLeft] = useState({});
   useEffect(() => {
     const targetDate = new Date("December 28, 2026 15:00:00").getTime();
@@ -130,154 +120,271 @@ function Registration() {
           days: Math.floor(difference / (1000 * 60 * 60 * 24)),
           hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
           minutes: Math.floor((difference / 1000 / 60) % 60),
-          seconds: Math.floor((difference / 1000) % 60)
+          seconds: Math.floor((difference / 1000) % 60),
         });
       } else {
-        clearInterval(timer); setTimeLeft(null);
+        clearInterval(timer);
+        setTimeLeft(null);
       }
     }, 1000);
     return () => clearInterval(timer);
   }, []);
 
-  if (status === 'success') {
-    return (
-      <div className="container">
-        <div className="card">
-          <div className="success-message">
-            <CheckCircleIcon className="success-icon" />
-            <h1>Registration Complete!</h1>
-            <p style={{marginBottom: '1.5rem', color: '#6B7280'}}>Success! Please join the platform below.</p>
-            <a href="https://chat.whatsapp.com/FAz7Wb4gmNT5m0DjaIrGsi?mode=hqrt1" target="_blank" rel="noopener noreferrer" className="btn-whatsapp">
-              Click to join WhatsApp Platform
-            </a>
-            <div style={{marginTop: '2rem', borderTop: '1px solid #E5E7EB', paddingTop: '1.5rem'}}>
-               <button className="btn-secondary" onClick={() => window.location.reload()}>Register Another Person</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="container">
-       <div className="registration-header">
-        <img src="/otdm-logo.png" alt="OT Daniel Ministry Logo" style={{ borderRadius: '50%' }}/>
-        <h1>End of Year Retreat 2026</h1>
-        <p>Register yourself or your group</p>
-      </div>
-
-      {timeLeft ? (
-        <div className="countdown-container">
-          <p className="countdown-label">Registration closes in:</p>
-          <div className="timer-box">
-             <div className="time-unit"><span className="time-val">{timeLeft.days||0}</span><span className="time-txt">Days</span></div>
-             <div className="time-unit"><span className="time-val">{timeLeft.hours||0}</span><span className="time-txt">Hrs</span></div>
-             <div className="time-unit"><span className="time-val">{timeLeft.minutes||0}</span><span className="time-txt">Mins</span></div>
-             <div className="time-unit"><span className="time-val">{timeLeft.seconds||0}</span><span className="time-txt">Secs</span></div>
+    <div className="portal-shell">
+      <header className="topbar">
+        <div className="topbar-inner">
+          <div className="brand">
+            <img src="/otdm-logo.png" alt="OT Daniel Ministry Logo" className="brand-logo" />
+            <div>
+              <p className="brand-title">OT Daniel Ministry</p>
+              <p className="brand-sub">Retreat Registration Portal</p>
+            </div>
           </div>
+          <a href="https://otdm.org" className="back-link">
+            Back to otdm.org
+          </a>
         </div>
-      ) : <div className="countdown-closed">Registration Closed</div>}
+      </header>
 
-      <div className="card">
-        {/* LIST SECTION (Only shows if people are added) */}
-        {registrants.length > 0 && (
-          <div style={{ marginBottom: '20px', background: '#F3F4F6', padding: '15px', borderRadius: '8px' }}>
-             <h3 style={{fontSize: '1rem', margin: '0 0 10px 0', color: '#374151'}}>Group Members ({registrants.length})</h3>
-             {registrants.map((person, idx) => (
-               <div key={idx} style={{display:'flex', justifyContent:'space-between', alignItems:'center', background:'white', padding:'8px', marginBottom:'5px', borderRadius:'6px', border:'1px solid #E5E7EB'}}>
-                  <div><span style={{fontWeight:'bold', display:'block'}}>{person.fullName}</span><span style={{fontSize:'0.8rem', color:'#6B7280'}}>{person.ticketType} - {person.location}</span></div>
-                  <button onClick={() => removePerson(idx)} style={{background:'none', border:'none', cursor:'pointer', color:'#EF4444'}}><TrashIcon style={{width:'18px'}}/></button>
-               </div>
-             ))}
+      <main className="main-wrap">
+        {status === "success" ? (
+          <div className="success-wrap">
+            <CheckCircleIcon
+              style={{ width: 48, height: 48, color: "#C96209", margin: "0 auto 14px" }}
+            />
+            <h1 className="hero-title" style={{ fontSize: "1.8rem" }}>
+              Registration Complete
+            </h1>
+            <p className="hero-copy">
+              Your End of Year Retreat registration has been recorded. Join the Retreat WhatsApp
+              platform below for departure updates.
+            </p>
+            <a
+              href="https://chat.whatsapp.com/FAz7Wb4gmNT5m0DjaIrGsi?mode=hqrt1"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-whatsapp"
+            >
+              Join Retreat WhatsApp Group
+            </a>
+            <div style={{ marginTop: 24, borderTop: "1px solid #E6DFD5", paddingTop: 18 }}>
+              <button
+                type="button"
+                className="btn-outline"
+                style={{ marginTop: 0 }}
+                onClick={() => window.location.reload()}
+              >
+                Register Another Person
+              </button>
+            </div>
           </div>
-        )}
+        ) : (
+          <div className="portal-grid">
+            {/* Left Column: Event Summary, Countdown & Payment Info */}
+            <div className="info-stack">
+              <div>
+                <p className="eyebrow">Dec 28 – 31, 2026 · Akrowa Retreat Center</p>
+                <h1 className="hero-title">End of Year Retreat 2026</h1>
+                <p className="hero-copy">
+                  Register yourself or your ministry group for four days of prophetic prayer,
+                  word ministration, and spiritual renewal with Prophet Obeng Tuffour Daniel.
+                </p>
+              </div>
 
-        {/* INPUT FORM */}
-        <div className="form-grid">
-            <div className="form-group">
-              <label>Full Name</label>
-              <div className="input-wrapper"><UserIcon className="icon" /><input type="text" name="fullName" value={currentPerson.fullName} onChange={handleChange} placeholder="John Doe"/></div>
-            </div>
-            <div className="form-group">
-              <label>Phone Number</label>
-              <div className="input-wrapper"><PhoneIcon className="icon" /><input type="tel" name="phone" value={currentPerson.phone} onChange={handleChange} placeholder="020 123 4567"/></div>
-            </div>
-            <div className="form-group">
-              <label>Location / Branch</label>
-              <div className="input-wrapper"><MapPinIcon className="icon" /><input type="text" name="location" value={currentPerson.location} onChange={handleChange} placeholder="Kumasi"/></div>
-            </div>
-             <div className="form-group">
-              <label>Registering As</label>
-              <div className="input-wrapper">
-                <select name="ticketType" value={currentPerson.ticketType} onChange={handleChange}>
-                  <option value="Worker">Worker (GH₵ 150.00)</option>
-                  <option value="Student">Student (GH₵ 150.00)</option>
-                </select>
+              <div className="meta-card info-stack">
+                <div className="meta-row">
+                  <CalendarDaysIcon className="meta-icon" />
+                  <div>
+                    <strong>Monday 28th – Thursday 31st December, 2026</strong>
+                    Departs 3:00 PM · Returns 8:00 AM
+                  </div>
+                </div>
+                <div className="meta-row">
+                  <MapPinIcon className="meta-icon" />
+                  <div>
+                    <strong>Akrowa Retreat Center</strong>
+                    Enquiries: 0554316107 / 0553323073 / 0550460560
+                  </div>
+                </div>
+
+                {timeLeft && (
+                  <div style={{ paddingTop: 6 }}>
+                    <p className="eyebrow" style={{ marginBottom: 6 }}>
+                      Departure Countdown
+                    </p>
+                    <div className="countdown-grid">
+                      <div className="countdown-box">
+                        <span className="countdown-val">{timeLeft.days || 0}</span>
+                        <span className="countdown-lbl">Days</span>
+                      </div>
+                      <div className="countdown-box">
+                        <span className="countdown-val">{timeLeft.hours || 0}</span>
+                        <span className="countdown-lbl">Hrs</span>
+                      </div>
+                      <div className="countdown-box">
+                        <span className="countdown-val">{timeLeft.minutes || 0}</span>
+                        <span className="countdown-lbl">Mins</span>
+                      </div>
+                      <div className="countdown-box">
+                        <span className="countdown-val">{timeLeft.seconds || 0}</span>
+                        <span className="countdown-lbl">Secs</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="payment-panel">
+                <div className="total-line">
+                  <span className="total-label">Total Due (GH₵ 150.00 / person)</span>
+                  <span className="total-amount">GH₵ {calculateTotal()}.00</span>
+                </div>
+                <p className="momo-details">
+                  MoMo Number: <strong>055-070-3541</strong>
+                  <br />
+                  Account Name: <strong>Daniel Obeng Tuffour</strong>
+                </p>
               </div>
             </div>
-        </div>
 
-        {/* OPTIONAL ADD BUTTON */}
-        <button type="button" onClick={addPersonToList} className="btn-secondary" style={{width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginBottom: '20px'}}>
-          <UserPlusIcon style={{width: '20px'}}/> Add Another Person (Optional)
-        </button>
+            {/* Right Column: Registration Form */}
+            <form onSubmit={handleFinalSubmit} className="form-card">
+              <h2 className="form-section-title">Attendee Registration</h2>
 
-        <hr style={{border: 'none', borderTop: '1px dashed #E5E7EB', margin: '20px 0'}} />
+              {registrants.length > 0 && (
+                <div className="roster-box">
+                  <p className="roster-title">Group Members ({registrants.length})</p>
+                  {registrants.map((person, idx) => (
+                    <div key={idx} className="roster-item">
+                      <div>
+                        <span className="roster-name">{person.fullName}</span>
+                        <span className="roster-meta">
+                          {person.ticketType} · {person.location} · {person.phone}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removePerson(idx)}
+                        style={{
+                          background: "none",
+                          border: "none",
+                          cursor: "pointer",
+                          color: "#B91C1C",
+                        }}
+                        aria-label="Remove attendee"
+                      >
+                        <TrashIcon style={{ width: 18, height: 18 }} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
 
-        <div className="payment-info">
-           <p style={{margin: '0 0 0.5rem 0', fontSize: '1.1rem'}}><strong>Total Due: GH₵ {calculateTotal()}.00</strong></p>
-           <p style={{margin: 0, fontSize: '0.9rem'}}>Send to MoMo: <strong>055-070-3541</strong><br/>Name: <strong>Daniel Obeng Tuffour</strong></p>
-        </div>
+              <div className="form-grid">
+                <div className="field">
+                  <label>Full Name *</label>
+                  <div className="input-box">
+                    <UserIcon className="input-icon" />
+                    <input
+                      type="text"
+                      name="fullName"
+                      value={currentPerson.fullName}
+                      onChange={handleChange}
+                      placeholder="e.g. Akosua Boateng"
+                      className="with-icon"
+                    />
+                  </div>
+                </div>
 
-       <div className="form-group">
-           <label>
-             Payment Screenshot <span style={{fontSize: '0.8rem', color: '#6B7280', fontWeight: 'normal'}}>(Optional)</span>
-           </label>
-           <div className="input-wrapper" style={{border: '1px dashed #E5E7EB', padding: '10px', borderRadius: '8px'}}>
-             <CameraIcon className="icon" style={{top: '18px'}} />
-             <input 
-               type="file" 
-               accept="image/*" 
-               onChange={handleFileChange} 
-               style={{border: 'none', paddingLeft: '40px'}} 
-             />
-           </div>
-           
-           {/* Add a professional note explaining the option */}
-           {!paymentScreenshot && (
-             <small style={{display: 'block', marginTop: '5px', color: '#6B7280'}}>
-               * You can skip this if you will pay later.
-             </small>
-           )}
+                <div className="field">
+                  <label>Phone Number *</label>
+                  <div className="input-box">
+                    <PhoneIcon className="input-icon" />
+                    <input
+                      type="tel"
+                      name="phone"
+                      value={currentPerson.phone}
+                      onChange={handleChange}
+                      placeholder="020 123 4567"
+                      className="with-icon"
+                    />
+                  </div>
+                </div>
 
-           {status === 'submitting' && <small style={{color: 'blue'}}>Processing registration...</small>}
-        </div>
+                <div className="field">
+                  <label>Location / Branch *</label>
+                  <div className="input-box">
+                    <MapPinIcon className="input-icon" />
+                    <input
+                      type="text"
+                      name="location"
+                      value={currentPerson.location}
+                      onChange={handleChange}
+                      placeholder="e.g. Kumasi"
+                      className="with-icon"
+                    />
+                  </div>
+                </div>
 
-        {/* ERROR MESSAGES */}
-        {status === 'duplicate' && (
-           <div style={{ background: '#FEF2F2', color: '#B91C1C', padding: '10px', borderRadius: '8px', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem' }}>
-             <ExclamationTriangleIcon style={{width:'20px'}}/> <span>Member already registered.</span>
-           </div>
+                <div className="field">
+                  <label>Registering As</label>
+                  <select
+                    name="ticketType"
+                    value={currentPerson.ticketType}
+                    onChange={handleChange}
+                  >
+                    <option value="Worker">Worker (GH₵ 150.00)</option>
+                    <option value="Student">Student (GH₵ 150.00)</option>
+                  </select>
+                </div>
+              </div>
+
+              <button type="button" onClick={addPersonToList} className="btn-outline">
+                <UserPlusIcon style={{ width: 18, height: 18 }} />
+                <span>Add Another Person to Group</span>
+              </button>
+
+              <hr className="divider" />
+
+              <div className="field">
+                <label>Payment Screenshot (Optional)</label>
+                <div className="upload-box">
+                  <CameraIcon style={{ width: 20, height: 20, color: "#78716C", flexShrink: 0 }} />
+                  <input type="file" accept="image/*" onChange={handleFileChange} />
+                </div>
+                {!paymentScreenshot && (
+                  <span className="helper-note">
+                    You can skip this if you will complete MoMo payment later.
+                  </span>
+                )}
+              </div>
+
+              {status === "duplicate" && (
+                <div className="alert-error">
+                  <ExclamationTriangleIcon style={{ width: 18, height: 18, flexShrink: 0 }} />
+                  <span>This member is already registered.</span>
+                </div>
+              )}
+
+              {status === "error" && (
+                <div className="alert-error">
+                  <ExclamationTriangleIcon style={{ width: 18, height: 18, flexShrink: 0 }} />
+                  <span>Connection failed. Please try again or contact Admin.</span>
+                </div>
+              )}
+
+              <button type="submit" className="btn-primary" disabled={status === "submitting"}>
+                {status === "submitting" ? "Processing Registration..." : "Complete Registration"}
+              </button>
+            </form>
+          </div>
         )}
-        {status === 'error' && (
-           <div style={{ background: '#FEF2F2', color: '#B91C1C', padding: '10px', borderRadius: '8px', marginBottom: '1rem', textAlign: 'center' }}>
-             Connection Failed. Please contact Admin.
-           </div>
-        )}
+      </main>
 
-        {/* FINAL BUTTON - NOW ALWAYS ACTIVE */}
-        <button 
-          type="button" 
-          className="btn-submit" 
-          onClick={handleFinalSubmit}
-          disabled={status === 'submitting'} 
-        >
-          {status === 'submitting' ? 'Processing...' : `Complete Registration`}
-        </button>
-
-      </div>
-      <p style={{textAlign: 'center', marginTop: '2rem', color: '#94A3B8', fontSize: '0.8rem'}}>&copy; O.T Daniel Ministry</p>
+      <footer className="portal-footer">
+        &copy; {new Date().getFullYear()} Obeng Tuffour Daniel Ministry (OTDM)
+      </footer>
     </div>
   );
 }
