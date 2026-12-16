@@ -489,18 +489,16 @@ body {
 
 .file-trigger {
   display: inline-flex;
-  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 5px 11px;
+  padding: 4px 10px;
   border-radius: 6px;
   background: var(--surface);
   border: 1px solid #d6cec2;
   color: var(--ink);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.2;
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;

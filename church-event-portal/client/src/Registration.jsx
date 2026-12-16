@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import "./App.css";
 import {
-  CameraIcon,
   CheckCircleIcon,
   ExclamationTriangleIcon,
   TrashIcon,
@@ -21,7 +20,7 @@ function Registration() {
     fullName: "",
     location: "",
     phone: "",
-    ticketType: "Worker",
+    ticketType: "",
   });
   const [paymentScreenshot, setPaymentScreenshot] = useState(null);
   const [status, setStatus] = useState("idle");
@@ -35,12 +34,12 @@ function Registration() {
   };
 
   const addPersonToList = () => {
-    if (!currentPerson.fullName || !currentPerson.phone || !currentPerson.location) {
-      alert("Please fill in Full Name, Phone Number, and Location before adding.");
+    if (!currentPerson.fullName || !currentPerson.phone || !currentPerson.location || !currentPerson.ticketType) {
+      alert("Please fill in Full Name, Phone Number, Location, and Registering As before adding.");
       return;
     }
     setRegistrants([...registrants, currentPerson]);
-    setCurrentPerson({ ...currentPerson, fullName: "", phone: "" });
+    setCurrentPerson({ ...currentPerson, fullName: "", phone: "", ticketType: "" });
   };
 
   const removePerson = (index) => {
@@ -59,7 +58,11 @@ function Registration() {
     e.preventDefault();
 
     const finalPayload = [...registrants];
-    if (currentPerson.fullName && currentPerson.phone && currentPerson.location) {
+    if (currentPerson.fullName || currentPerson.phone || currentPerson.location) {
+      if (!currentPerson.fullName || !currentPerson.phone || !currentPerson.location || !currentPerson.ticketType) {
+        alert("Please complete all attendee fields including Registering As.");
+        return;
+      }
       finalPayload.push(currentPerson);
     }
 
@@ -95,7 +98,7 @@ function Registration() {
 
       setStatus("success");
       setRegistrants([]);
-      setCurrentPerson({ fullName: "", location: "", phone: "", ticketType: "Worker" });
+      setCurrentPerson({ fullName: "", location: "", phone: "", ticketType: "" });
       setPaymentScreenshot(null);
     } catch (error) {
       console.error("Registration Error:", error);
@@ -297,12 +300,13 @@ function Registration() {
                   </div>
 
                   <div className="field">
-                    <label>Registering As</label>
+                    <label>Registering As *</label>
                     <select
                       name="ticketType"
                       value={currentPerson.ticketType}
                       onChange={handleChange}
                     >
+                      <option value="" disabled hidden></option>
                       <option value="Worker">Worker (GH₵ 150.00)</option>
                       <option value="Student">Student (GH₵ 150.00)</option>
                     </select>
@@ -330,8 +334,7 @@ function Registration() {
                   <label>Payment Screenshot (Optional)</label>
                   <div className="upload-box">
                     <label htmlFor="payment-screenshot" className="file-trigger">
-                      <CameraIcon style={{ width: 15, height: 15, display: "block", flexShrink: 0 }} />
-                      <span>Choose File</span>
+                      Choose File
                     </label>
                     <span className="file-name">
                       {paymentScreenshot ? paymentScreenshot.name : "No file chosen"}
