@@ -54,14 +54,35 @@ body {
   gap: 12px;
 }
 
-.brand-logo {
-  width: 42px;
-  height: 42px;
+.brand-logo-wrap {
+  width: 48px;
+  height: 48px;
   flex-shrink: 0;
   border-radius: 999px;
-  object-fit: cover;
+  overflow: hidden;
   border: 1px solid var(--border);
   background: var(--stone);
+}
+
+.brand-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.1);
+  display: block;
+}
+
+.flyer-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.flyer-img {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
 .brand-title {

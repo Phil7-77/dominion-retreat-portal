@@ -135,7 +135,9 @@ function Registration() {
       <header className="topbar">
         <div className="topbar-inner">
           <div className="brand">
-            <img src="/otdm-logo.png" alt="OT Daniel Ministry Logo" className="brand-logo" />
+            <div className="brand-logo-wrap">
+              <img src="/otdm-logo.png" alt="OT Daniel Ministry Logo" className="brand-logo" />
+            </div>
             <div>
               <p className="brand-title">OT Daniel Ministry</p>
               <p className="brand-sub">Retreat Registration Portal</p>
@@ -185,11 +187,17 @@ function Registration() {
             <div className="info-stack">
               <div>
                 <p className="eyebrow">Dec 28 – 31, 2026 · Akrowa Retreat Center</p>
-                <h1 className="hero-title">End of Year Retreat 2026</h1>
-                <p className="hero-copy">
-                  Register yourself or your ministry group for four days of prophetic prayer,
-                  word ministration, and spiritual renewal with Prophet Obeng Tuffour Daniel.
-                </p>
+                <h1 className="hero-title" style={{ marginBottom: 0 }}>
+                  End of Year Retreat 2026
+                </h1>
+              </div>
+
+              <div className="flyer-card">
+                <img
+                  src="/retreat-flyer.jpeg"
+                  alt="End of Year Retreat 2026 Flyer"
+                  className="flyer-img"
+                />
               </div>
 
               <div className="meta-card info-stack">
