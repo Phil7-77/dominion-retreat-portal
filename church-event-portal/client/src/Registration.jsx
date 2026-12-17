@@ -486,9 +486,9 @@ function Registration() {
                       </p>
                     </div>
 
-                    <div className="form-grid" style={{ marginTop: 16 }}>
-                      <div className="field field-full">
-                        <label>Registered Phone Number *</label>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 16 }}>
+                      <div className="field">
+                        <label>Phone Number *</label>
                         <input
                           type="tel"
                           value={receiptPhone}
@@ -497,8 +497,8 @@ function Registration() {
                         />
                       </div>
 
-                      <div className="field upload-field field-full">
-                        <label>MoMo Payment Screenshot *</label>
+                      <div className="field upload-field">
+                        <label>Payment Screenshot *</label>
                         <div className="upload-box">
                           <label htmlFor="paylater-screenshot" className="file-trigger">
                             Choose File
