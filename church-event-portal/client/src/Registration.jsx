@@ -172,7 +172,7 @@ function Registration() {
               platform below for departure updates.
             </p>
             <a
-              href="https://chat.whatsapp.com/FAz7Wb4gmNT5m0DjaIrGsi?mode=hqrt1"
+              href="https://chat.whatsapp.com/Gbv2sbO3Lij8B74drEK7VU?s=cl&p=i&iam=2"
               target="_blank"
               rel="noopener noreferrer"
               className="btn-whatsapp"
