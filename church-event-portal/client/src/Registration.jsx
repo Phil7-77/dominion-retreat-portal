@@ -12,7 +12,8 @@ import {
 
 const CLOUDINARY_URL = "https://api.cloudinary.com/v1_1/dcih4tkwz/image/upload";
 const UPLOAD_PRESET = "end_of_year_retreat";
-const BACKEND_URL = "https://dominion-backend-lt5m.onrender.com";
+const SUPABASE_URL = "https://jsnlvwfdtbcdlvkqfjgd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_U5lQbB-PbjHg8c5qRhcDgQ_FmYsmdzE";
 
 function Registration() {
   const [registrants, setRegistrants] = useState([]);
@@ -84,16 +85,24 @@ function Registration() {
         imageUrl = cloudinaryRes.data.secure_url;
       }
 
-      const peopleToRegister = finalPayload.map((person) => ({
-        fullName: person.fullName,
-        location: person.location,
-        phone: person.phone,
-        ticketType: person.ticketType,
-        paymentScreenshot: imageUrl,
+      const rows = finalPayload.map((person) => ({
+        event_id: "end-of-year-retreat",
+        event_title: "End of Year Retreat 2026",
+        full_name: person.fullName.trim(),
+        email: "",
+        phone: person.phone.trim(),
+        city_country: person.location.trim(),
+        ticket_type: person.ticketType,
+        payment_screenshot_url: imageUrl,
       }));
 
-      await axios.post(`${BACKEND_URL}/api/register-group`, {
-        registrants: peopleToRegister,
+      await axios.post(`${SUPABASE_URL}/rest/v1/event_registrations`, rows, {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal",
+        },
       });
 
       setStatus("success");
