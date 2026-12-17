@@ -25,6 +25,13 @@ function Registration() {
   });
   const [paymentScreenshot, setPaymentScreenshot] = useState(null);
   const [status, setStatus] = useState("idle");
+  const [mode, setMode] = useState("register");
+  const [receiptPhone, setReceiptPhone] = useState("");
+  const [receiptFile, setReceiptFile] = useState(null);
+  const [receiptStatus, setReceiptStatus] = useState("idle");
+  const [receiptMessage, setReceiptMessage] = useState("");
+
+  const normalizePhone = (value) => (value || "").replace(/\D/g, "");
 
   const handleChange = (e) => {
     setCurrentPerson({ ...currentPerson, [e.target.name]: e.target.value });
@@ -37,6 +44,11 @@ function Registration() {
   const addPersonToList = () => {
     if (!currentPerson.fullName || !currentPerson.phone || !currentPerson.location || !currentPerson.ticketType) {
       alert("Please fill in Full Name, Phone Number, Location, and Registering As before adding.");
+      return;
+    }
+    const target = normalizePhone(currentPerson.phone);
+    if (registrants.some((r) => normalizePhone(r.phone) === target)) {
+      alert("This phone number is already in your group list.");
       return;
     }
     setRegistrants([...registrants, currentPerson]);
@@ -62,6 +74,11 @@ function Registration() {
     if (currentPerson.fullName || currentPerson.phone || currentPerson.location) {
       if (!currentPerson.fullName || !currentPerson.phone || !currentPerson.location || !currentPerson.ticketType) {
         alert("Please complete all attendee fields including Registering As.");
+        return;
+      }
+      const target = normalizePhone(currentPerson.phone);
+      if (finalPayload.some((r) => normalizePhone(r.phone) === target)) {
+        alert("This phone number is already in your group list.");
         return;
       }
       finalPayload.push(currentPerson);
@@ -110,11 +127,58 @@ function Registration() {
       setPaymentScreenshot(null);
     } catch (error) {
       console.error("Registration Error:", error);
-      if (error.response && error.response.status === 409) {
+      if (error.response?.status === 409 || error.response?.data?.code === "23505") {
         setStatus("duplicate");
       } else {
         setStatus("error");
       }
+    }
+  };
+
+  const handleReceiptSubmit = async (e) => {
+    e.preventDefault();
+    if (!receiptPhone.trim() || !receiptFile) {
+      alert("Please enter your registered phone number and choose your payment screenshot.");
+      return;
+    }
+
+    setReceiptStatus("submitting");
+    setReceiptMessage("");
+
+    try {
+      const imageFormData = new FormData();
+      imageFormData.append("file", receiptFile);
+      imageFormData.append("upload_preset", UPLOAD_PRESET);
+      const cloudinaryRes = await axios.post(CLOUDINARY_URL, imageFormData);
+      const imageUrl = cloudinaryRes.data.secure_url;
+
+      const res = await axios.post(
+        `${SUPABASE_URL}/rest/v1/rpc/update_retreat_payment_receipt`,
+        {
+          target_phone: receiptPhone.trim(),
+          receipt_url: imageUrl,
+        },
+        {
+          headers: {
+            apikey: SUPABASE_KEY,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      if (typeof res.data === "number" && res.data > 0) {
+        setReceiptStatus("success");
+        setReceiptMessage("Payment receipt uploaded! It is now visible in OTDM Admin.");
+        setReceiptPhone("");
+        setReceiptFile(null);
+      } else {
+        setReceiptStatus("not_found");
+        setReceiptMessage("No registration found for that phone number. Please check the number you registered with.");
+      }
+    } catch (error) {
+      console.error("Receipt Upload Error:", error);
+      setReceiptStatus("error");
+      setReceiptMessage("Could not upload receipt. Please try again or contact Admin.");
     }
   };
 
@@ -241,11 +305,34 @@ function Registration() {
                 />
               </div>
 
-              <form onSubmit={handleFinalSubmit} className="form-card">
-                <div className="form-header">
-                  <h2 className="form-section-title">Attendee Registration</h2>
-                  <span className="fee-pill">GH₵ 150.00 / person</span>
+              <div className="form-card">
+                <div className="mode-tabs" role="tablist" aria-label="Registration options">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={mode === "register"}
+                    className={`mode-tab ${mode === "register" ? "active" : ""}`}
+                    onClick={() => setMode("register")}
+                  >
+                    Register
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={mode === "paylater"}
+                    className={`mode-tab ${mode === "paylater" ? "active" : ""}`}
+                    onClick={() => setMode("paylater")}
+                  >
+                    Upload Receipt
+                  </button>
                 </div>
+
+                {mode === "register" ? (
+                  <form onSubmit={handleFinalSubmit}>
+                    <div className="form-header">
+                      <h2 className="form-section-title">Attendee Registration</h2>
+                      <span className="fee-pill">GH₵ 150.00 / person</span>
+                    </div>
 
                 {registrants.length > 0 && (
                   <div className="roster-box">
@@ -376,10 +463,77 @@ function Registration() {
                   </div>
                 )}
 
-                <button type="submit" className="btn-primary" disabled={status === "submitting"}>
-                  {status === "submitting" ? "Processing Registration..." : "Complete Registration"}
-                </button>
-              </form>
+                    <button type="submit" className="btn-primary" disabled={status === "submitting"}>
+                      {status === "submitting" ? "Processing Registration..." : "Complete Registration"}
+                    </button>
+                  </form>
+                ) : (
+                  <form onSubmit={handleReceiptSubmit}>
+                    <div className="form-header">
+                      <h2 className="form-section-title">Upload Payment Receipt</h2>
+                      <span className="fee-pill">GH₵ 150.00 / person</span>
+                    </div>
+
+                    <div className="payment-panel">
+                      <div>
+                        <span className="total-label">Retreat Fee</span>
+                        <span className="total-amount">GH₵ 150.00</span>
+                      </div>
+                      <p className="momo-details">
+                        MoMo: <strong>055-070-3541</strong>
+                        <br />
+                        Name: <strong>Daniel Obeng Tuffour</strong>
+                      </p>
+                    </div>
+
+                    <div className="form-grid" style={{ marginTop: 16 }}>
+                      <div className="field field-full">
+                        <label>Registered Phone Number *</label>
+                        <input
+                          type="tel"
+                          value={receiptPhone}
+                          onChange={(e) => setReceiptPhone(e.target.value)}
+                          required
+                        />
+                      </div>
+
+                      <div className="field upload-field field-full">
+                        <label>MoMo Payment Screenshot *</label>
+                        <div className="upload-box">
+                          <label htmlFor="paylater-screenshot" className="file-trigger">
+                            Choose File
+                          </label>
+                          <span className="file-name">
+                            {receiptFile ? receiptFile.name : "No file chosen"}
+                          </span>
+                          <input
+                            id="paylater-screenshot"
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => setReceiptFile(e.target.files[0] || null)}
+                            className="sr-only"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {receiptStatus === "success" && (
+                      <div className="alert-success">{receiptMessage}</div>
+                    )}
+
+                    {(receiptStatus === "not_found" || receiptStatus === "error") && (
+                      <div className="alert-error">
+                        <ExclamationTriangleIcon style={{ width: 18, height: 18, flexShrink: 0 }} />
+                        <span>{receiptMessage}</span>
+                      </div>
+                    )}
+
+                    <button type="submit" className="btn-primary" disabled={receiptStatus === "submitting"}>
+                      {receiptStatus === "submitting" ? "Uploading Receipt..." : "Submit Payment Receipt"}
+                    </button>
+                  </form>
+                )}
+              </div>
             </div>
           </>
         )}
