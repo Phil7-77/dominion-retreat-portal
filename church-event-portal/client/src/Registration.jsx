@@ -99,7 +99,6 @@ function Registration() {
       await axios.post(`${SUPABASE_URL}/rest/v1/event_registrations`, rows, {
         headers: {
           apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`,
           "Content-Type": "application/json",
           Prefer: "return=minimal",
         },
